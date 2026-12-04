@@ -9,6 +9,18 @@ class T(unittest.TestCase):
         self.assertEqual(r["rating"], "weak")
         self.assertIn("is a very common password", r["issues"])
 
+    def test_common_with_small_change_is_weak(self):
+        # 12+ chars and all four classes, so entropy alone rated these "strong"
+        for pw in ("Password123!", "P@ssw0rd2024", "Welcome2024!!", "!Iloveyou#99"):
+            r = check(pw)
+            self.assertEqual(r["rating"], "weak", pw)
+            self.assertIn("is a common password with a few characters added or swapped", r["issues"], pw)
+
+    def test_passphrase_with_common_word_not_flagged(self):
+        r = check("purple-Dragon-Lamp-river-58")
+        self.assertEqual(r["issues"], [])
+        self.assertEqual(r["rating"], "strong")
+
     def test_sequence(self):
         self.assertIn("contains a keyboard/alphabet/number sequence", check("Xk9!abcdQm2#")["issues"])
 

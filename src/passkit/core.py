@@ -8,6 +8,7 @@ COMMON = {
     "password", "123456", "12345678", "123456789", "qwerty", "abc123", "letmein", "welcome",
     "admin", "iloveyou", "monkey", "dragon", "111111", "passw0rd", "sifre", "parola",
 }
+_LEET = str.maketrans("@4$5037!", "aassoeti")
 SEQUENCES = ["abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop", "asdfghjkl", "zxcvbnm"]
 
 
@@ -26,6 +27,15 @@ def entropy_bits(pw: str) -> float:
     return len(pw) * math.log2(pool) if pool else 0.0
 
 
+def _common_with_small_change(low: str) -> bool:
+    """True for e.g. 'Password123!' or 'P@ssw0rd1': a common password plus a short suffix/prefix."""
+    for cand in {low, low.translate(_LEET)}:
+        for word in COMMON:
+            if len(word) >= 5 and word in cand and len(cand) - len(word) < 8:
+                return True
+    return False
+
+
 def check(pw: str) -> dict:
     issues = []
     low = pw.lower()
@@ -33,6 +43,8 @@ def check(pw: str) -> dict:
         issues.append("shorter than 12 characters")
     if low in COMMON:
         issues.append("is a very common password")
+    elif _common_with_small_change(low):
+        issues.append("is a common password with a few characters added or swapped")
     if len(set(pw)) <= max(2, len(pw) // 4):
         issues.append("uses very few distinct characters")
     for seq in SEQUENCES:
