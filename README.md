@@ -6,9 +6,13 @@ Zero dependencies, Python 3.9+.
 
 ## Install
 
+```sh
+pip install git+https://github.com/atg06/passkit
 ```
-pip install .
-```
+
+Or from a clone: `git clone https://github.com/atg06/passkit && cd passkit && pip install .`
+
+> **Install only from this GitHub repository.** We have no PyPI account, so `passkit` is not on PyPI. A package with the same name there is not ours; do not use `pip install passkit`.
 
 ## Usage
 
