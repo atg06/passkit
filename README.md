@@ -2,7 +2,7 @@
 
 Password strength checker and secure random password generator.
 
-Zero dependencies, Python 3.9+.
+Zero dependencies, Python 3.10+.
 
 ## Install
 
@@ -20,7 +20,19 @@ Or from a clone: `git clone https://github.com/atg06/passkit && cd passkit && pi
 passkit gen              # 20-char random password
 passkit gen -n 32 --no-symbols
 passkit check            # prompts for the password (hidden, never in shell history)
+pass show site | passkit check --stdin   # read the first line of piped input
 ```
+
+Example:
+
+```
+$ passkit check
+Password to check (hidden):
+rating: weak  (~78.7 bits)
+- is a common password with a few characters added or swapped
+```
+
+`check` exits 1 for a weak password, so it can be used in scripts. When input is piped, the password is read from standard input instead of the prompt.
 
 Generation uses Python's `secrets` module. Entropy is a rough estimate, not a guarantee.
 

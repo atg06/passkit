@@ -2,13 +2,18 @@ import argparse
 import getpass
 import sys
 
+from . import __version__
 from .core import check, generate
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="passkit", description="Password checker and generator.")
+    p.add_argument("--version", action="version", version=f"passkit {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check", help="check a password (read securely from the prompt, not from arguments)")
+    c = sub.add_parser("check", help="check a password (read securely from the prompt, not from arguments)")
+    c.add_argument("--stdin", action="store_true",
+                   help="read the password from the first line of standard input "
+                        "(automatic when input is piped)")
     g = sub.add_parser("gen", help="generate a random password")
     g.add_argument("-n", "--length", type=int, default=20)
     g.add_argument("--no-symbols", action="store_true")
@@ -22,7 +27,11 @@ def main(argv=None) -> int:
             return 2
         return 0
 
-    pw = getpass.getpass("Password to check (hidden): ")
+    if args.stdin or not sys.stdin.isatty():
+        # Piped input: getpass would ignore it (and wait for the console on Windows).
+        pw = sys.stdin.readline().rstrip("\r\n")
+    else:
+        pw = getpass.getpass("Password to check (hidden): ")
     r = check(pw)
     print(f"rating: {r['rating']}  (~{r['entropy_bits']} bits)")
     for i in r["issues"]:

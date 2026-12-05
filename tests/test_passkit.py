@@ -40,6 +40,24 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate(4)
 
+    def test_cli_check_reads_piped_stdin(self):
+        import contextlib
+        import io
+        from unittest import mock
+
+        from passkit.cli import main
+        for argv in (["check", "--stdin"], ["check"]):
+            out = io.StringIO()
+            with mock.patch("sys.stdin", io.StringIO("password\n")), \
+                    mock.patch("getpass.getpass", side_effect=AssertionError("prompted")), \
+                    contextlib.redirect_stdout(out):
+                self.assertEqual(main(argv), 1)
+            self.assertIn("rating: weak", out.getvalue())
+        out = io.StringIO()
+        with mock.patch("sys.stdin", io.StringIO("t7#Vq9!mZp2$Lw8@Rn4\r\n")), contextlib.redirect_stdout(out):
+            self.assertEqual(main(["check", "--stdin"]), 0)
+        self.assertIn("rating: strong", out.getvalue())
+
     def test_generated_not_weak(self):
         self.assertNotEqual(check(generate(20))["rating"], "weak")
 
