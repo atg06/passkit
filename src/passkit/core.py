@@ -18,6 +18,8 @@ def _pool_size(pw: str) -> int:
     if any(c.isupper() for c in pw): size += 26
     if any(c.isdigit() for c in pw): size += 10
     if any(not c.isalnum() for c in pw): size += 32
+    # uncased letters (CJK, Arabic, ...): conservative bump, same as one Latin case
+    if any(c.isalnum() and not (c.islower() or c.isupper() or c.isdigit()) for c in pw): size += 26
     return size
 
 

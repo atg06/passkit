@@ -27,6 +27,12 @@ class T(unittest.TestCase):
     def test_strong(self):
         self.assertEqual(check("t7#Vq9!mZp2$Lw8@Rn4")["rating"], "strong")
 
+    def test_uncased_letters_count_toward_pool(self):
+        # CJK, Arabic etc. are alphanumeric but have no upper/lower case
+        for pw in ("密码安全很重要我们一起学习", "كلمةالسرقوية"):
+            self.assertGreater(entropy_bits(pw), 0.0, pw)
+            self.assertNotEqual(check(pw)["rating"], "weak", pw)
+
     def test_empty(self):
         self.assertEqual(entropy_bits(""), 0.0)
         self.assertEqual(check("")["rating"], "weak")
